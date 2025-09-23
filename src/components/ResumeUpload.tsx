@@ -1,0 +1,189 @@
+import { useState, useCallback } from "react";
+import { Upload, FileText, X, CheckCircle2 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+
+interface ResumeUploadProps {
+  onUpload: (resumes: any[]) => void;
+}
+
+export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const { toast } = useToast();
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    
+    const files = Array.from(e.dataTransfer.files);
+    handleFiles(files);
+  }, []);
+
+  const handleFiles = (files: File[]) => {
+    const validFiles = files.filter(file => {
+      const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+      return validTypes.includes(file.type) && file.size <= 10 * 1024 * 1024; // 10MB limit
+    });
+
+    if (validFiles.length !== files.length) {
+      toast({
+        title: "Invalid files detected",
+        description: "Only PDF and DOCX files under 10MB are allowed",
+        variant: "destructive",
+      });
+    }
+
+    setUploadedFiles(prev => [...prev, ...validFiles]);
+  };
+
+  const removeFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const processFiles = async () => {
+    if (uploadedFiles.length === 0) return;
+    
+    setIsProcessing(true);
+    
+    // Simulate file processing
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    const processedResumes = uploadedFiles.map((file, index) => ({
+      id: `resume_${index}`,
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      extractedData: {
+        name: `Candidate ${index + 1}`,
+        email: `candidate${index + 1}@example.com`,
+        phone: "+1 (555) 123-4567",
+        skills: ["JavaScript", "React", "TypeScript", "Node.js", "Python"],
+        experience: "5+ years",
+        education: "Bachelor's in Computer Science"
+      }
+    }));
+    
+    setIsProcessing(false);
+    onUpload(processedResumes);
+    
+    toast({
+      title: "Resumes processed successfully",
+      description: `${uploadedFiles.length} resume(s) have been analyzed`,
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Drop Zone */}
+      <Card 
+        className={`relative transition-all duration-300 ${
+          isDragging 
+            ? 'border-primary bg-primary/5 shadow-glow' 
+            : 'border-dashed border-2 hover:border-primary/50 hover:bg-muted/30'
+        }`}
+        onDrop={handleDrop}
+        onDragOver={(e) => e.preventDefault()}
+        onDragEnter={(e) => {
+          e.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragLeave={(e) => {
+          e.preventDefault();
+          setIsDragging(false);
+        }}
+      >
+        <CardContent className="p-12 text-center">
+          <div className="mx-auto w-16 h-16 bg-gradient-primary rounded-xl flex items-center justify-center mb-6">
+            <Upload className="w-8 h-8 text-primary-foreground" />
+          </div>
+          <h3 className="text-xl font-semibold mb-2">
+            {isDragging ? "Drop your resumes here" : "Upload Resume Files"}
+          </h3>
+          <p className="text-muted-foreground mb-6">
+            Drag & drop your PDF or DOCX files, or click to browse
+          </p>
+          <input
+            type="file"
+            multiple
+            accept=".pdf,.docx"
+            onChange={(e) => handleFiles(Array.from(e.target.files || []))}
+            className="hidden"
+            id="resume-upload"
+          />
+          <label htmlFor="resume-upload">
+            <Button variant="outline" className="cursor-pointer">
+              Browse Files
+            </Button>
+          </label>
+          <p className="text-sm text-muted-foreground mt-4">
+            Supports PDF and DOCX files up to 10MB each
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Uploaded Files */}
+      {uploadedFiles.length > 0 && (
+        <Card>
+          <CardContent className="p-6">
+            <h4 className="font-semibold mb-4 flex items-center gap-2">
+              <FileText className="w-5 h-5" />
+              Uploaded Files ({uploadedFiles.length})
+            </h4>
+            <div className="space-y-3">
+              {uploadedFiles.map((file, index) => (
+                <div key={index} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <FileText className="w-5 h-5 text-primary" />
+                    <div>
+                      <p className="font-medium">{file.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {(file.size / 1024 / 1024).toFixed(2)} MB
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="secondary">
+                      {file.type.includes('pdf') ? 'PDF' : 'DOCX'}
+                    </Badge>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeFile(index)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            
+            <div className="mt-6 flex justify-end">
+              <Button 
+                onClick={processFiles}
+                disabled={isProcessing}
+                className="bg-gradient-primary hover:opacity-90"
+              >
+                {isProcessing ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin mr-2" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-4 h-4 mr-2" />
+                    Process Resumes
+                  </>
+                )}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+};
