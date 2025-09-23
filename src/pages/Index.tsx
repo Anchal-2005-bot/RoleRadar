@@ -1,16 +1,21 @@
-import { useState } from "react";
-import { Upload, FileText, Brain, BarChart3, CheckCircle } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Upload, FileText, Brain, BarChart3, CheckCircle, LogOut, User as UserIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ResumeUpload } from "@/components/ResumeUpload";
 import { JobDescriptionInput } from "@/components/JobDescriptionInput";
 import { AnalysisDashboard } from "@/components/AnalysisDashboard";
+import { AuthModal } from "@/components/AuthModal";
+import { useAuth } from "@/hooks/useAuth";
 
 const Index = () => {
+  const { user, loading, signOut, isAuthenticated } = useAuth();
   const [uploadedResumes, setUploadedResumes] = useState<any[]>([]);
   const [jobDescription, setJobDescription] = useState("");
   const [currentStep, setCurrentStep] = useState(1);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [userProfile, setUserProfile] = useState<any>(null);
 
   const features = [
     {
@@ -41,8 +46,62 @@ const Index = () => {
     { number: 3, title: "Analysis", active: currentStep >= 3 }
   ];
 
+  const handleAuthRequired = () => {
+    if (!isAuthenticated) {
+      setShowAuthModal(true);
+      return false;
+    }
+    return true;
+  };
+
+  const handleUploadAttempt = (resumes: any[]) => {
+    if (handleAuthRequired()) {
+      setUploadedResumes(resumes);
+      setCurrentStep(2);
+    }
+  };
+
+  const handleAnalysisAttempt = () => {
+    if (handleAuthRequired()) {
+      setCurrentStep(3);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="bg-card shadow-soft border-b">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Brain className="w-8 h-8 text-primary" />
+              <h1 className="text-xl font-bold">Resume Analyzer</h1>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              {isAuthenticated ? (
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 text-sm">
+                    <UserIcon className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">
+                      {user?.email}
+                    </span>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={signOut}>
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Sign Out
+                  </Button>
+                </div>
+              ) : (
+                <Button onClick={() => setShowAuthModal(true)}>
+                  Sign In
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
       {/* Hero Section */}
       <section className="relative bg-gradient-hero text-primary-foreground">
         <div className="absolute inset-0 bg-primary/5 backdrop-blur-3xl"></div>
@@ -125,10 +184,7 @@ const Index = () => {
                 </p>
               </div>
               <ResumeUpload 
-                onUpload={(resumes) => {
-                  setUploadedResumes(resumes);
-                  setCurrentStep(2);
-                }}
+                onUpload={handleUploadAttempt}
               />
             </div>
           )}
@@ -144,7 +200,7 @@ const Index = () => {
               <JobDescriptionInput 
                 value={jobDescription}
                 onChange={setJobDescription}
-                onNext={() => setCurrentStep(3)}
+                onNext={handleAnalysisAttempt}
               />
             </div>
           )}
@@ -165,6 +221,15 @@ const Index = () => {
           )}
         </div>
       </section>
+
+      {/* Auth Modal */}
+      <AuthModal 
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onAuthSuccess={() => {
+          // Refresh user state is handled by useAuth hook
+        }}
+      />
     </div>
   );
 };

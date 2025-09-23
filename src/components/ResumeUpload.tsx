@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ResumeUploadProps {
   onUpload: (resumes: any[]) => void;
@@ -49,31 +50,65 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
     
     setIsProcessing(true);
     
-    // Simulate file processing
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    const processedResumes = uploadedFiles.map((file, index) => ({
-      id: `resume_${index}`,
-      name: file.name,
-      size: file.size,
-      type: file.type,
-      extractedData: {
-        name: `Candidate ${index + 1}`,
-        email: `candidate${index + 1}@example.com`,
-        phone: "+1 (555) 123-4567",
-        skills: ["JavaScript", "React", "TypeScript", "Node.js", "Python"],
-        experience: "5+ years",
-        education: "Bachelor's in Computer Science"
+    try {
+      const processedResumes = [];
+      
+      for (const file of uploadedFiles) {
+        // Upload file to storage
+        const filePath = `${Date.now()}-${file.name}`;
+        const { error: uploadError } = await supabase.storage
+          .from('resumes')
+          .upload(filePath, file);
+
+        if (uploadError) {
+          throw new Error(`Failed to upload ${file.name}: ${uploadError.message}`);
+        }
+
+        // Parse resume content
+        const { data: parseData, error: parseError } = await supabase.functions
+          .invoke('parse-resume', {
+            body: {
+              filename: file.name,
+              fileType: file.type.includes('pdf') ? 'pdf' : 'docx',
+              fileSize: file.size,
+              filePath
+            }
+          });
+
+        if (parseError) {
+          throw new Error(`Failed to parse ${file.name}: ${parseError.message}`);
+        }
+
+        if (parseData.success) {
+          processedResumes.push({
+            id: parseData.resume.id,
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            extractedData: parseData.resume.parsed_data,
+            extractedText: parseData.resume.extracted_text,
+            resumeRecord: parseData.resume
+          });
+        }
       }
-    }));
-    
-    setIsProcessing(false);
-    onUpload(processedResumes);
-    
-    toast({
-      title: "Resumes processed successfully",
-      description: `${uploadedFiles.length} resume(s) have been analyzed`,
-    });
+      
+      onUpload(processedResumes);
+      
+      toast({
+        title: "Resumes processed successfully",
+        description: `${processedResumes.length} resume(s) have been analyzed and stored`,
+      });
+      
+    } catch (error: any) {
+      console.error('Processing error:', error);
+      toast({
+        title: "Processing failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   return (
