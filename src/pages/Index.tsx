@@ -86,30 +86,35 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-card shadow-soft border-b">
+      <header className="bg-card/80 backdrop-blur-xl shadow-medium border-b border-border/50 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Brain className="w-8 h-8 text-primary" />
-              <h1 className="text-xl font-bold">Resume Analyzer</h1>
+            <div className="flex items-center gap-2 group">
+              <div className="relative">
+                <Brain className="w-8 h-8 text-primary group-hover:scale-110 transition-transform" />
+                <div className="absolute inset-0 w-8 h-8 bg-primary/20 rounded-full blur-lg group-hover:blur-xl transition-all"></div>
+              </div>
+              <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                Resume Analyzer
+              </h1>
             </div>
             
             <div className="flex items-center gap-4">
               {isAuthenticated ? (
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 text-sm">
-                    <UserIcon className="w-4 h-4 text-muted-foreground" />
+                  <div className="flex items-center gap-2 text-sm bg-card/50 px-3 py-2 rounded-full border border-border/50">
+                    <UserIcon className="w-4 h-4 text-secondary" />
                     <span className="text-muted-foreground">
                       {user?.email}
                     </span>
                   </div>
-                  <Button variant="outline" size="sm" onClick={signOut}>
+                  <Button variant="outline" size="sm" onClick={signOut} className="hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30">
                     <LogOut className="w-4 h-4 mr-2" />
                     Sign Out
                   </Button>
                 </div>
               ) : (
-                <Button onClick={() => setShowAuthModal(true)}>
+                <Button onClick={() => setShowAuthModal(true)} className="bg-gradient-primary hover:opacity-90 hover:scale-105 transition-all">
                   Sign In
                 </Button>
               )}
@@ -119,20 +124,21 @@ const Index = () => {
       </header>
 
       {/* Hero Section */}
-      <section className="relative bg-gradient-hero text-primary-foreground">
-        <div className="absolute inset-0 bg-primary/5 backdrop-blur-3xl"></div>
+      <section className="relative bg-background hero-pattern overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5"></div>
+        <div className="absolute inset-0 network-bg opacity-30"></div>
         <div className="relative container mx-auto px-4 py-20">
           <div className="text-center max-w-4xl mx-auto">
-            <Badge variant="secondary" className="mb-6 bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30">
+            <Badge variant="secondary" className="mb-6 bg-secondary/20 text-secondary border-secondary/30 hover:bg-secondary/30 transition-colors">
               AI-Powered Resume Analysis
             </Badge>
             <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
               Optimize Your Resume for
-              <span className="block bg-gradient-to-r from-primary-foreground to-primary-foreground/70 bg-clip-text text-transparent">
+              <span className="block bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                 Maximum Impact
               </span>
             </h1>
-            <p className="text-xl mb-8 text-primary-foreground/90 max-w-2xl mx-auto">
+            <p className="text-xl mb-8 text-muted-foreground max-w-2xl mx-auto">
               Get instant feedback on your resume with AI-powered analysis, ATS compatibility scoring, 
               and personalized recommendations to land your dream job.
             </p>
@@ -145,22 +151,22 @@ const Index = () => {
                     onClick={() => goToStep(step.number)}
                     className={`flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all hover:scale-105 ${
                       step.completed
-                        ? 'bg-primary-foreground text-primary border-primary-foreground'
+                        ? 'bg-secondary text-secondary-foreground border-secondary shadow-glow'
                         : step.active 
-                        ? 'bg-primary-foreground text-primary border-primary-foreground' 
-                        : 'border-primary-foreground/30 text-primary-foreground/60 hover:border-primary-foreground/50'
+                        ? 'bg-primary text-primary-foreground border-primary shadow-glow' 
+                        : 'border-muted-foreground/30 text-muted-foreground/60 hover:border-primary/50'
                     }`}
                   >
                     {step.completed ? <CheckCircle className="w-5 h-5" /> : step.number}
                   </button>
                   <span className={`ml-2 font-medium ${
-                    step.active ? 'text-primary-foreground' : 'text-primary-foreground/60'
+                    step.active ? 'text-foreground' : 'text-muted-foreground'
                   }`}>
                     {step.title}
                   </span>
                   {index < steps.length - 1 && (
                     <div className={`w-12 h-0.5 ml-4 transition-all ${
-                      steps[index + 1].active ? 'bg-primary-foreground' : 'bg-primary-foreground/30'
+                      steps[index + 1].active ? 'bg-primary' : 'bg-muted-foreground/30'
                     }`} />
                   )}
                 </div>
@@ -171,19 +177,20 @@ const Index = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
+      <section className="py-16 bg-card/30 relative">
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/2 to-transparent"></div>
+        <div className="container mx-auto px-4 relative">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((feature, index) => (
-              <Card key={index} className="bg-gradient-card shadow-soft hover:shadow-medium transition-all duration-300 border-0">
+              <Card key={index} className="bg-gradient-card shadow-soft hover:shadow-glow transition-all duration-300 border border-border/50 hover:border-primary/30 group">
                 <CardHeader className="text-center pb-4">
-                  <div className="mx-auto w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center mb-4">
+                  <div className="mx-auto w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-glow">
                     <feature.icon className="w-6 h-6 text-primary-foreground" />
                   </div>
-                  <CardTitle className="text-lg">{feature.title}</CardTitle>
+                  <CardTitle className="text-lg group-hover:text-primary transition-colors">{feature.title}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <CardDescription className="text-center">
+                  <CardDescription className="text-center text-muted-foreground">
                     {feature.description}
                   </CardDescription>
                 </CardContent>
@@ -230,6 +237,7 @@ const Index = () => {
                   <Button 
                     onClick={() => setCurrentStep(1)}
                     variant="outline"
+                    className="hover:bg-primary/10 hover:text-primary hover:border-primary/50"
                   >
                     ← Back to Upload
                   </Button>
@@ -237,6 +245,7 @@ const Index = () => {
                     <Button 
                       onClick={resetProcess}
                       variant="outline"
+                      className="hover:bg-secondary/10 hover:text-secondary hover:border-secondary/50"
                     >
                       Start Over
                     </Button>
@@ -262,12 +271,14 @@ const Index = () => {
                   <Button 
                     onClick={() => setCurrentStep(2)}
                     variant="outline"
+                    className="hover:bg-primary/10 hover:text-primary hover:border-primary/50"
                   >
                     ← Edit Job Description
                   </Button>
                   <Button 
                     onClick={resetProcess}
                     variant="outline"
+                    className="hover:bg-secondary/10 hover:text-secondary hover:border-secondary/50"
                   >
                     Start New Analysis
                   </Button>

@@ -197,7 +197,7 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
                       variant="ghost"
                       size="sm"
                       onClick={() => removeFile(index)}
-                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                      className="text-destructive hover:text-destructive hover:bg-destructive/20 transition-colors"
                     >
                       <X className="w-4 h-4" />
                     </Button>
@@ -210,7 +210,7 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
               <Button 
                 onClick={processFiles}
                 disabled={isProcessing}
-                className="bg-gradient-primary hover:opacity-90 hover:scale-105 transition-transform"
+                className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 hover:scale-105 transition-transform shadow-glow"
               >
                 {isProcessing ? (
                   <>

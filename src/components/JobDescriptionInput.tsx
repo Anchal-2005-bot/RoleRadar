@@ -67,7 +67,7 @@ export const JobDescriptionInput = ({ value, onChange, onNext }: JobDescriptionI
             <Button 
               onClick={onNext}
               disabled={value.length < 50}
-              className="bg-gradient-primary hover:opacity-90"
+              className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 hover:scale-105 transition-all shadow-glow"
             >
               Analyze Resume
               <ArrowRight className="w-4 h-4 ml-2" />
@@ -103,7 +103,7 @@ export const JobDescriptionInput = ({ value, onChange, onNext }: JobDescriptionI
                       e.stopPropagation();
                       handleInputChange(job.description);
                     }}
-                    className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="ml-4 opacity-0 group-hover:opacity-100 transition-all hover:bg-secondary/10 hover:text-secondary hover:border-secondary/50"
                   >
                     Use Sample
                   </Button>
