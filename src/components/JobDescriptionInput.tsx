@@ -77,25 +77,37 @@ export const JobDescriptionInput = ({ value, onChange, onNext }: JobDescriptionI
       </Card>
 
       {/* Sample Job Descriptions */}
-      <Card className="bg-muted/30">
+      <Card className="bg-muted/30 hover:bg-muted/40 transition-colors">
         <CardHeader>
           <CardTitle className="text-lg">Sample Job Descriptions</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Click on any sample to try it out, or paste your own job description above
+          </p>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4">
             {sampleJobs.map((job, index) => (
-              <div key={index} className="p-4 bg-card rounded-lg border">
-                <h4 className="font-medium mb-2">{job.title}</h4>
-                <p className="text-sm text-muted-foreground mb-3">
-                  {job.description}
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleInputChange(job.description)}
-                >
-                  Use This Sample
-                </Button>
+              <div key={index} className="p-4 bg-card rounded-lg border hover:border-primary/50 transition-all hover:shadow-soft cursor-pointer group"
+                   onClick={() => handleInputChange(job.description)}>
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <h4 className="font-medium mb-2 group-hover:text-primary transition-colors">{job.title}</h4>
+                    <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
+                      {job.description}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleInputChange(job.description);
+                    }}
+                    className="ml-4 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    Use Sample
+                  </Button>
+                </div>
               </div>
             ))}
           </div>

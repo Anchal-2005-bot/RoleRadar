@@ -117,8 +117,8 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
       <Card 
         className={`relative transition-all duration-300 ${
           isDragging 
-            ? 'border-primary bg-primary/5 shadow-glow' 
-            : 'border-dashed border-2 hover:border-primary/50 hover:bg-muted/30'
+            ? 'border-primary bg-primary/5 shadow-glow scale-105' 
+            : 'border-dashed border-2 hover:border-primary/50 hover:bg-muted/30 hover:scale-102'
         }`}
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
@@ -128,18 +128,27 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
         }}
         onDragLeave={(e) => {
           e.preventDefault();
-          setIsDragging(false);
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+            setIsDragging(false);
+          }
         }}
       >
         <CardContent className="p-12 text-center">
-          <div className="mx-auto w-16 h-16 bg-gradient-primary rounded-xl flex items-center justify-center mb-6">
-            <Upload className="w-8 h-8 text-primary-foreground" />
+          <div className={`mx-auto w-16 h-16 bg-gradient-primary rounded-xl flex items-center justify-center mb-6 transition-transform ${
+            isDragging ? 'scale-110' : 'hover:scale-105'
+          }`}>
+            <Upload className={`w-8 h-8 text-primary-foreground transition-transform ${
+              isDragging ? 'animate-bounce' : ''
+            }`} />
           </div>
           <h3 className="text-xl font-semibold mb-2">
             {isDragging ? "Drop your resumes here" : "Upload Resume Files"}
           </h3>
           <p className="text-muted-foreground mb-6">
-            Drag & drop your PDF or DOCX files, or click to browse
+            {isDragging 
+              ? "Release to upload your files" 
+              : "Drag & drop your PDF or DOCX files, or click to browse"
+            }
           </p>
           <input
             type="file"
@@ -150,7 +159,7 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
             id="resume-upload"
           />
           <label htmlFor="resume-upload">
-            <Button variant="outline" className="cursor-pointer">
+            <Button variant="outline" className="cursor-pointer hover:scale-105 transition-transform">
               Browse Files
             </Button>
           </label>
@@ -162,7 +171,7 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
 
       {/* Uploaded Files */}
       {uploadedFiles.length > 0 && (
-        <Card>
+        <Card className="animate-fade-in">
           <CardContent className="p-6">
             <h4 className="font-semibold mb-4 flex items-center gap-2">
               <FileText className="w-5 h-5" />
@@ -170,7 +179,7 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
             </h4>
             <div className="space-y-3">
               {uploadedFiles.map((file, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                <div key={index} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg hover:bg-muted/70 transition-colors animate-fade-in">
                   <div className="flex items-center gap-3">
                     <FileText className="w-5 h-5 text-primary" />
                     <div>
@@ -188,7 +197,7 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
                       variant="ghost"
                       size="sm"
                       onClick={() => removeFile(index)}
-                      className="text-destructive hover:text-destructive"
+                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
                     >
                       <X className="w-4 h-4" />
                     </Button>
@@ -201,7 +210,7 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
               <Button 
                 onClick={processFiles}
                 disabled={isProcessing}
-                className="bg-gradient-primary hover:opacity-90"
+                className="bg-gradient-primary hover:opacity-90 hover:scale-105 transition-transform"
               >
                 {isProcessing ? (
                   <>

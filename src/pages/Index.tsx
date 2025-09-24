@@ -41,9 +41,9 @@ const Index = () => {
   ];
 
   const steps = [
-    { number: 1, title: "Upload Resume", active: currentStep >= 1 },
-    { number: 2, title: "Job Description", active: currentStep >= 2 },
-    { number: 3, title: "Analysis", active: currentStep >= 3 }
+    { number: 1, title: "Upload Resume", active: currentStep >= 1, completed: currentStep > 1 },
+    { number: 2, title: "Job Description", active: currentStep >= 2, completed: currentStep > 2 },
+    { number: 3, title: "Analysis", active: currentStep >= 3, completed: false }
   ];
 
   const handleAuthRequired = () => {
@@ -65,6 +65,22 @@ const Index = () => {
     if (handleAuthRequired()) {
       setCurrentStep(3);
     }
+  };
+
+  const goToStep = (step: number) => {
+    if (step === 1) {
+      setCurrentStep(1);
+    } else if (step === 2 && uploadedResumes.length > 0) {
+      setCurrentStep(2);
+    } else if (step === 3 && uploadedResumes.length > 0 && jobDescription.length >= 50) {
+      setCurrentStep(3);
+    }
+  };
+
+  const resetProcess = () => {
+    setUploadedResumes([]);
+    setJobDescription("");
+    setCurrentStep(1);
   };
 
   return (
@@ -125,20 +141,25 @@ const Index = () => {
             <div className="flex items-center justify-center gap-4 mb-8">
               {steps.map((step, index) => (
                 <div key={step.number} className="flex items-center">
-                  <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all ${
-                    step.active 
-                      ? 'bg-primary-foreground text-primary border-primary-foreground' 
-                      : 'border-primary-foreground/30 text-primary-foreground/60'
-                  }`}>
-                    {step.number}
-                  </div>
+                  <button
+                    onClick={() => goToStep(step.number)}
+                    className={`flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all hover:scale-105 ${
+                      step.completed
+                        ? 'bg-primary-foreground text-primary border-primary-foreground'
+                        : step.active 
+                        ? 'bg-primary-foreground text-primary border-primary-foreground' 
+                        : 'border-primary-foreground/30 text-primary-foreground/60 hover:border-primary-foreground/50'
+                    }`}
+                  >
+                    {step.completed ? <CheckCircle className="w-5 h-5" /> : step.number}
+                  </button>
                   <span className={`ml-2 font-medium ${
                     step.active ? 'text-primary-foreground' : 'text-primary-foreground/60'
                   }`}>
                     {step.title}
                   </span>
                   {index < steps.length - 1 && (
-                    <div className={`w-12 h-0.5 ml-4 ${
+                    <div className={`w-12 h-0.5 ml-4 transition-all ${
                       steps[index + 1].active ? 'bg-primary-foreground' : 'bg-primary-foreground/30'
                     }`} />
                   )}
@@ -182,6 +203,15 @@ const Index = () => {
                 <p className="text-muted-foreground text-lg">
                   Upload your resume in PDF or DOCX format to get started
                 </p>
+                {uploadedResumes.length > 0 && (
+                  <Button 
+                    onClick={resetProcess}
+                    variant="outline" 
+                    className="mt-4"
+                  >
+                    Start Over
+                  </Button>
+                )}
               </div>
               <ResumeUpload 
                 onUpload={handleUploadAttempt}
@@ -196,6 +226,22 @@ const Index = () => {
                 <p className="text-muted-foreground text-lg">
                   Paste the job description to match your resume against
                 </p>
+                <div className="flex gap-2 justify-center mt-4">
+                  <Button 
+                    onClick={() => setCurrentStep(1)}
+                    variant="outline"
+                  >
+                    ← Back to Upload
+                  </Button>
+                  {jobDescription.length >= 50 && (
+                    <Button 
+                      onClick={resetProcess}
+                      variant="outline"
+                    >
+                      Start Over
+                    </Button>
+                  )}
+                </div>
               </div>
               <JobDescriptionInput 
                 value={jobDescription}
@@ -212,6 +258,20 @@ const Index = () => {
                 <p className="text-muted-foreground text-lg">
                   Comprehensive analysis and recommendations
                 </p>
+                <div className="flex gap-2 justify-center mt-4">
+                  <Button 
+                    onClick={() => setCurrentStep(2)}
+                    variant="outline"
+                  >
+                    ← Edit Job Description
+                  </Button>
+                  <Button 
+                    onClick={resetProcess}
+                    variant="outline"
+                  >
+                    Start New Analysis
+                  </Button>
+                </div>
               </div>
               <AnalysisDashboard 
                 resumes={uploadedResumes}
