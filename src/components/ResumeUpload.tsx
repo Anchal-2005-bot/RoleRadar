@@ -53,9 +53,15 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
     try {
       const processedResumes = [];
       
+      // Get current user
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        throw new Error('Authentication required');
+      }
+      
       for (const file of uploadedFiles) {
-        // Upload file to storage
-        const filePath = `${Date.now()}-${file.name}`;
+        // Upload file to storage with user folder structure
+        const filePath = `${user.id}/${Date.now()}-${file.name}`;
         const { error: uploadError } = await supabase.storage
           .from('resumes')
           .upload(filePath, file);
@@ -65,6 +71,7 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
         }
 
         // Parse resume content
+        console.log('Calling parse-resume function for:', file.name);
         const { data: parseData, error: parseError } = await supabase.functions
           .invoke('parse-resume', {
             body: {
@@ -75,7 +82,10 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
             }
           });
 
+        console.log('Parse result:', { parseData, parseError });
+
         if (parseError) {
+          console.error('Parse error details:', parseError);
           throw new Error(`Failed to parse ${file.name}: ${parseError.message}`);
         }
 
@@ -100,10 +110,10 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
       });
       
     } catch (error: any) {
-      console.error('Processing error:', error);
+      console.error('Processing error details:', error);
       toast({
         title: "Processing failed",
-        description: error.message,
+        description: error.message || 'Unknown error occurred',
         variant: "destructive",
       });
     } finally {
