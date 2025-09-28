@@ -115,10 +115,10 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
     <div className="space-y-6">
       {/* Drop Zone */}
       <Card 
-        className={`relative transition-all duration-300 ${
+        className={`relative transition-all duration-300 cursor-pointer ${
           isDragging 
-            ? 'border-primary bg-primary/5 shadow-glow scale-105' 
-            : 'border-dashed border-2 hover:border-primary/50 hover:bg-muted/30 hover:scale-102'
+            ? 'border-primary bg-primary/5 shadow-glow scale-105 animate-pulse' 
+            : 'border-dashed border-2 hover:border-primary/50 hover:bg-card/50 hover:scale-[1.02] shadow-soft hover:shadow-medium'
         }`}
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
@@ -133,12 +133,15 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
           }
         }}
       >
-        <CardContent className="p-12 text-center">
-          <div className={`mx-auto w-16 h-16 bg-gradient-primary rounded-xl flex items-center justify-center mb-6 transition-transform ${
-            isDragging ? 'scale-110' : 'hover:scale-105'
+        <CardContent 
+          className="p-12 text-center"
+          onClick={() => document.getElementById('resume-upload')?.click()}
+        >
+          <div className={`mx-auto w-16 h-16 bg-gradient-primary rounded-xl flex items-center justify-center mb-6 transition-all ${
+            isDragging ? 'scale-110 animate-bounce' : 'hover:scale-105 hover:shadow-glow'
           }`}>
-            <Upload className={`w-8 h-8 text-primary-foreground transition-transform ${
-              isDragging ? 'animate-bounce' : ''
+            <Upload className={`w-8 h-8 text-primary-foreground transition-all ${
+              isDragging ? 'animate-bounce delay-75' : 'group-hover:scale-110'
             }`} />
           </div>
           <h3 className="text-xl font-semibold mb-2">
@@ -158,9 +161,13 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
             className="hidden"
             id="resume-upload"
           />
-          <label htmlFor="resume-upload">
-            <Button variant="outline" className="cursor-pointer hover:scale-105 transition-transform">
-              Browse Files
+          <label htmlFor="resume-upload" className="cursor-pointer">
+            <Button 
+              variant="outline" 
+              className="pointer-events-none hover:scale-105 transition-transform bg-card/50 hover:bg-card/70 border-primary/30 hover:border-primary/50 text-foreground"
+              asChild
+            >
+              <span>Browse Files</span>
             </Button>
           </label>
           <p className="text-sm text-muted-foreground mt-4">
@@ -179,7 +186,7 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
             </h4>
             <div className="space-y-3">
               {uploadedFiles.map((file, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg hover:bg-muted/70 transition-colors animate-fade-in">
+                <div key={index} className="flex items-center justify-between p-3 bg-card/30 rounded-lg hover:bg-card/50 transition-all duration-200 animate-fade-in hover:scale-[1.01] hover:shadow-soft border border-border/30 hover:border-primary/30">
                   <div className="flex items-center gap-3">
                     <FileText className="w-5 h-5 text-primary" />
                     <div>
@@ -196,8 +203,11 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => removeFile(index)}
-                      className="text-destructive hover:text-destructive hover:bg-destructive/20 transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeFile(index);
+                      }}
+                      className="text-destructive hover:text-destructive hover:bg-destructive/20 transition-all hover:scale-110"
                     >
                       <X className="w-4 h-4" />
                     </Button>
@@ -210,7 +220,7 @@ export const ResumeUpload = ({ onUpload }: ResumeUploadProps) => {
               <Button 
                 onClick={processFiles}
                 disabled={isProcessing}
-                className="bg-gradient-to-r from-primary to-secondary hover:opacity-90 hover:scale-105 transition-transform shadow-glow"
+                className="bg-gradient-primary hover:opacity-90 hover:scale-105 transition-all shadow-glow disabled:hover:scale-100 disabled:opacity-60"
               >
                 {isProcessing ? (
                   <>
