@@ -1,1 +1,7 @@
 project_id = "lbqkbpoeuxintayqqdsc"
+
+[functions.parse-resume]
+verify_jwt = true
+
+[functions.analyze-resume]
+verify_jwt = true

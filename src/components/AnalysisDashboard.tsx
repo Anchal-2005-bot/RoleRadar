@@ -93,8 +93,16 @@ export const AnalysisDashboard = ({ resumes, jobDescription }: AnalysisDashboard
         `;
 
         const { data: aiData, error: aiError } = await supabase.functions
-          .invoke('ai', {
-            body: { message: analysisPrompt }
+          .invoke('analyze-resume', {
+            body: { 
+              resumeText: resume.extractedText,
+              jobDescription: jobDescription,
+              candidateInfo: {
+                name: resume.extractedData.name,
+                email: resume.extractedData.email,
+                phone: resume.extractedData.phone
+              }
+            }
           });
 
         if (aiError) {
@@ -103,13 +111,11 @@ export const AnalysisDashboard = ({ resumes, jobDescription }: AnalysisDashboard
 
         let analysisResult;
         try {
-          // Extract JSON from AI response
-          const aiResponse = aiData.response;
-          const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            analysisResult = JSON.parse(jsonMatch[0]);
+          // Check if the response is successful and has analysis data
+          if (aiData.success && aiData.analysis) {
+            analysisResult = aiData.analysis;
           } else {
-            throw new Error('No JSON found in AI response');
+            throw new Error('No analysis data in AI response');
           }
         } catch (parseError) {
           console.error('Error parsing AI response:', parseError);
