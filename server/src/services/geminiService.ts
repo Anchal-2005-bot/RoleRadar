@@ -203,11 +203,22 @@ Improved bullet points in a clean list format.
 
 export const generateCoverLetter = async (resumeText: string, jobDesc: string, tone: string, length: string): Promise<any> => {
   const prompt = `
-You are an expert career coach. Write a cover letter.
-Tone: ${tone}
-Length: ${length}
-Resume: ${resumeText}
-Job Desc: ${jobDesc}
+You are an expert career assistant.
+
+Generate a personalized cover letter based on:
+- Job role / Company: ${jobDesc}
+- Candidate details: ${resumeText}
+- Tone Strategy: ${tone}
+- Length Constraint: ${length}
+
+The cover letter should:
+- Be professional and engaging
+- Highlight relevant skills and experience
+- Align with the job description
+- Be 200–300 words
+- Include a strong opening and closing
+
+Output only the final cover letter.
 `;
 
   const schema: Schema = {
