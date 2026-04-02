@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { improveBullets, generateCoverLetter, analyzeSkillGap, generateMockInterview } from '../services/openaiService.js';
+import { improveBullets, generateCoverLetter, analyzeSkillGap, generateMockInterview } from '../services/geminiService.js';
 
 const router = Router();
 

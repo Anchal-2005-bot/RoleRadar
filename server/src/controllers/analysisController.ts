@@ -1,4 +1,4 @@
-import { getAtsScore, getJobMatch, getContentQuality } from '../services/openaiService.js';
+import { getAtsScore, getJobMatch, getContentQuality } from '../services/geminiService.js';
 import { Request, Response } from 'express';
 
 export const analyzeResumeEndpoint = async (req: Request, res: Response) => {
