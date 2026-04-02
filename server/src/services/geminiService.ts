@@ -166,8 +166,20 @@ ${resumeText}
 
 export const improveBullets = async (bullets: string[]): Promise<any> => {
   const prompt = `
-You are an expert career coach. Rewrite the following resume bullets to be more impactful, using action verbs and quantified metrics where possible.
-Bullets: ${JSON.stringify(bullets)}
+You are a professional resume writer.
+Rewrite the following resume bullet points to make them:
+- Impact-driven
+- Quantified (add numbers/metrics where possible)
+- Action-oriented (start with strong verbs)
+- Concise and ATS-friendly
+
+Maintain the original meaning but improve clarity and professionalism.
+
+Input:
+${JSON.stringify(bullets)}
+
+Output:
+Improved bullet points in a clean list format.
 `;
 
   const schema: Schema = {
