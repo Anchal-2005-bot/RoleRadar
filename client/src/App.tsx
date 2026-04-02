@@ -23,7 +23,7 @@ function App() {
     // Stub until firebase is configured
     setTimeout(() => {
       // Auto-mocking a logged in state for development until user provides firebase keys
-      setUser({ uid: 'mock-123', email: 'test@joblify.co', displayName: 'Cosmic Explorer' } as any);
+      setUser({ uid: 'mock-123', email: 'test@roleradar.co', displayName: 'Cosmic Explorer' } as any);
       // setUser(null); // uncomment to test auth
       setLoading(false);
     }, 500);

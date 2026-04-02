@@ -92,7 +92,7 @@ export default function Index() {
         <header className="flex justify-between items-center mb-12">
           <div className="flex items-center gap-2">
             <Rocket className="text-primary w-8 h-8" />
-            <h1 className="text-2xl font-bold tracking-tighter">Joblify</h1>
+            <h1 className="text-2xl font-bold tracking-tighter">RoleRadar</h1>
           </div>
           <Button variant="outline" className="glass-panel text-white border-white/20 hover:bg-white/10">
             Command Center

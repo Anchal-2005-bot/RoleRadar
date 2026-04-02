@@ -15,7 +15,7 @@ export default function Navbar() {
             <Zap className="h-4 w-4 text-white" />
           </div>
           <span className="font-display font-bold text-xl tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-white to-white/70">
-            Joblify
+            RoleRadar
           </span>
         </Link>
 

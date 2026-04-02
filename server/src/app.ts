@@ -14,7 +14,7 @@ dotenv.config();
 const app: Express = express();
 
 // Security and utility middlewares
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,https://joblify.vercel.app').split(',');
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,https://roleradar.vercel.app').split(',');
 app.use(cors({
   origin: allowedOrigins,
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
@@ -32,7 +32,7 @@ app.use('/api', limiter);
 
 // Routes
 app.get('/health', (req: Request, res: Response) => {
-  res.json({ status: 'Joblify Backend mapping coordinates: ONLINE' });
+  res.json({ status: 'RoleRadar Backend mapping coordinates: ONLINE' });
 });
 
 app.use('/api/auth', authRoutes);

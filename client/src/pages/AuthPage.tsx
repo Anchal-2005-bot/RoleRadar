@@ -34,7 +34,7 @@ export default function AuthPage() {
   };
 
   const handleGoogleMock = () => {
-    setUser({ uid: 'mock-google-id', email: 'google@joblify.co', displayName: 'Google Explorer' } as any);
+    setUser({ uid: 'mock-google-id', email: 'google@roleradar.co', displayName: 'Google Explorer' } as any);
     navigate('/dashboard');
   };
 

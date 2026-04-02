@@ -1,7 +1,7 @@
 {
-  "name": "joblify-backend",
+  "name": "roleradar-backend",
   "version": "1.0.0",
-  "description": "Joblify API Backend",
+  "description": "RoleRadar API Backend",
   "main": "dist/server.js",
   "type": "module",
   "scripts": {
