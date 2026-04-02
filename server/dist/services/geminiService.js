@@ -244,8 +244,21 @@ Required Skills: ${JSON.stringify(requiredSkills)}
 };
 export const generateMockInterview = async (resumeText, jobTitle) => {
     const prompt = `
-Generate 10 mock interview questions based on the resume and job title ${jobTitle}.
-Resume: ${resumeText}
+You are a technical interviewer.
+
+Conduct a mock interview for the role: ${jobTitle}.
+
+Candidate Profile/Resume:
+${resumeText}
+
+Instructions:
+- Ask one question at a time
+- Wait for the candidate's response
+- Provide feedback after each answer
+- Ask a mix of technical + behavioral questions
+- Gradually increase difficulty
+
+Start with a simple introductory question.
 `;
     const schema = {
         type: SchemaType.OBJECT,
